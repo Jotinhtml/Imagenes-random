@@ -1,0 +1,20 @@
+{
+  "name": "portafolio-pdf",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Visor de portafolios PDF con zoom vectorial, volteo de página y QR para compartir. Cloudflare Workers + R2.",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "postinstall": "node scripts/vendor.mjs",
+    "dev": "wrangler dev --local",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "wrangler": "^4.166.0"
+  }
+}
