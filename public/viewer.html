@@ -1,12 +1,12 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#161615">
 <link rel="icon" href="data:,">
-<title>Portafolio</title>
+<title>Portfolio</title>
 <style>
   :root {
     --bg: #161615;
@@ -124,29 +124,29 @@
 <div id="viewport"><div id="stage"><div id="book"></div></div></div>
 <div id="title"></div>
 
-<button class="nav prev" id="prev" aria-label="Página anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
-<button class="nav next" id="next" aria-label="Página siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
+<button class="nav prev" id="prev" aria-label="Previous page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
+<button class="nav next" id="next" aria-label="Next page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
 
-<div id="toolbar" role="toolbar" aria-label="Controles">
-  <button id="btnIndex" title="Índice (G)" aria-label="Índice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button>
+<div id="toolbar" role="toolbar" aria-label="Controls">
+  <button id="btnIndex" title="Index (G)" aria-label="Index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg></button>
   <span class="sep"></span>
-  <button id="btnPrev" title="Anterior (←)" aria-label="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
-  <div id="pageBox"><input id="pageInput" inputmode="numeric" aria-label="Ir a la página" value="1"><span id="total">/ 1</span></div>
-  <button id="btnNext" title="Siguiente (→)" aria-label="Siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
+  <button id="btnPrev" title="Previous (←)" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+  <div id="pageBox"><input id="pageInput" inputmode="numeric" aria-label="Go to page" value="1"><span id="total">/ 1</span></div>
+  <button id="btnNext" title="Next (→)" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6l6 6-6 6"/></svg></button>
   <span class="sep hide-s"></span>
-  <button id="btnZoomOut" class="hide-s" title="Alejar (−)" aria-label="Alejar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 11h5"/></svg></button>
+  <button id="btnZoomOut" class="hide-s" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 11h5"/></svg></button>
   <span id="zoomLbl">100%</span>
-  <button id="btnZoomIn" class="hide-s" title="Acercar (+)" aria-label="Acercar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 11h5M11 8.5v5"/></svg></button>
+  <button id="btnZoomIn" class="hide-s" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4M8.5 11h5M11 8.5v5"/></svg></button>
   <span class="sep"></span>
-  <button id="btnMode" title="Hoja / libro (B)" aria-label="Cambiar entre hoja y libro"></button>
-  <button id="btnFull" class="hide-s" title="Pantalla completa (F)" aria-label="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  <a id="btnDl" class="btn" hidden title="Descargar PDF" aria-label="Descargar PDF" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg></a>
+  <button id="btnMode" title="Single / book (B)" aria-label="Switch between single pages and book view"></button>
+  <button id="btnFull" class="hide-s" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <a id="btnDl" class="btn" hidden title="Download PDF" aria-label="Download PDF" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg></a>
 </div>
 
-<div id="index" aria-hidden="true"><h2>Índice</h2><button id="closeIndex" aria-label="Cerrar índice"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="grid"></div></div>
+<div id="index" aria-hidden="true"><h2>Index</h2><button id="closeIndex" aria-label="Close index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="grid"></div></div>
 
-<div id="loader"><div class="inner"><div class="name" id="loaderName">Portafolio</div><div class="bar"><i id="loaderBar"></i></div><div class="msg" id="loaderMsg">Abriendo…</div><div class="diag" id="loaderDiag"></div><button id="loaderRetry" hidden>Reintentar</button></div></div>
-<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;margin:0;color:#ddd;font:15px system-ui;background:#161615;z-index:40">Este visor necesita JavaScript.</p></noscript>
+<div id="loader"><div class="inner"><div class="name" id="loaderName">Portfolio</div><div class="bar"><i id="loaderBar"></i></div><div class="msg" id="loaderMsg">Opening…</div><div class="diag" id="loaderDiag"></div><button id="loaderRetry" hidden>Retry</button></div></div>
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;margin:0;color:#ddd;font:15px system-ui;background:#161615;z-index:40">This viewer needs JavaScript.</p></noscript>
 
 <script type="module" src="/viewer.js"></script>
 </body>

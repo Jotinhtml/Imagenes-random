@@ -49,10 +49,10 @@ Los archivos quedan en una copia local de R2 dentro de `.wrangler/`.
 
 ## Resolución máxima
 
-Al subir un PDF aparece la casilla «Resolución máxima siempre» (viene marcada). Con ella, el visor
+Al subir un PDF aparece la casilla «Full resolution at all times» (viene marcada). Toda la interfaz está en inglés. Con ella, el visor
 prepara cada página de antemano en un lienzo grande (unos 300 ppp en una hoja A3), así el zoom se ve
 nítido al instante; encima sigue llegando el redibujado vectorial exacto. Se puede cambiar después
-desde la lista («Resolución normal» / «Resolución máxima») sin volver a subir el PDF.
+desde la lista («Use standard resolution» / «Use full resolution») sin volver a subir el PDF.
 
 Usa más memoria en la computadora de quien lo abre. El visor ajusta el tamaño solo en móviles y equipos
 con poca memoria, y si un equipo no aguanta baja la calidad o la apaga. Para forzar el modo normal en un
@@ -84,3 +84,9 @@ public/viewer.js     zoom vectorial, volteo, índice
 public/vendor/       pdf.js y generador de QR (se copian solos con npm install)
 wrangler.jsonc       configuración de Cloudflare
 ```
+
+## Administración
+
+La página de administración abre en modo oscuro (botón «Light mode» arriba a la derecha; se recuerda la elección).
+Tras subir un PDF, o desde el botón «QR» de la lista, el enlace se puede editar y «Refresh QR» redibuja el código
+con el enlace nuevo (por ejemplo si cambia el dominio). Con el campo vacío vuelve a la dirección de esta página.

@@ -78,18 +78,18 @@ function fatal(msg, err) {
 // si nada ha terminado en 25 s, se avisa (red lenta o sitio bloqueado) y se ofrece reintentar
 setTimeout(() => {
   if (settled) return;
-  el.loaderMsg.textContent = 'Está tardando más de lo normal. Si no avanza, prueba otra red o reintenta.';
+  el.loaderMsg.textContent = 'This is taking longer than usual. If it does not move, try another network or retry.';
   el.loaderRetry.hidden = false;
 }, 25000);
 el.loaderRetry.onclick = () => location.reload();
 window.addEventListener('error', (e) => {
   if (settled || !e.error) return;
-  fatal('No se pudo iniciar el visor en este navegador.', e.error);
+  fatal('The viewer could not start in this browser.', e.error);
 });
 window.addEventListener('unhandledrejection', (e) => {
   const r = e.reason;
   if (settled || !r || r.name === 'RenderingCancelledException' || r.name === 'AbortException') return;
-  fatal('No se pudo iniciar el visor en este navegador.', r);
+  fatal('The viewer could not start in this browser.', r);
 });
 
 async function load() {
@@ -99,7 +99,7 @@ async function load() {
     if (!r.ok) throw new Error('404');
     meta = await r.json();
   } catch {
-    return fatal('Este portafolio no existe o ya no está disponible.');
+    return fatal('This portfolio does not exist or is no longer available.');
   }
   S.meta = meta;
   document.title = meta.title;
@@ -116,10 +116,10 @@ async function load() {
     pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/build/pdf.worker.min.mjs';
   } catch (e) {
     console.error(e);
-    return fatal('Este navegador no puede abrir el visor. Actualízalo o prueba con una versión reciente de Chrome, Edge o Firefox.', e);
+    return fatal('This browser cannot open the viewer. Update it or try a recent version of Chrome, Edge or Firefox.', e);
   }
 
-  setLoader('Abriendo el PDF…', 0.05);
+  setLoader('Opening the PDF…', 0.05);
   const task = pdfjsLib.getDocument({
     url: `/api/pdf/${id}`,
     rangeChunkSize: 1 << 21,
@@ -139,7 +139,7 @@ async function load() {
     S.pdf = await task.promise;
   } catch (e) {
     console.error(e);
-    return fatal('No se pudo abrir el PDF.', e);
+    return fatal('The PDF could not be opened.', e);
   }
   S.n = S.pdf.numPages;
 
@@ -156,12 +156,12 @@ async function load() {
   layout();
   const m = /[#&]p=(\d+)/.exec(location.hash);
   S.v = viewOfPage(m ? clamp(parseInt(m[1], 10), 1, S.n) : 1);
-  setLoader('Preparando la primera página…', 0.7);
+  setLoader('Preparing the first page…', 0.7);
   try {
     await paintView(S.v);
   } catch (e) {
     console.error(e);
-    return fatal('No se pudo dibujar la primera página.', e);
+    return fatal('The first page could not be drawn.', e);
   }
   settled = true;
   el.loaderRetry.hidden = true;
@@ -224,7 +224,7 @@ function layout() {
   }
   slotL.el.style.display = ns === 2 ? 'block' : 'none';
   el.btnMode.innerHTML = S.mode === 'spread' ? ICON_BOOK : ICON_SHEET;
-  el.btnMode.title = S.mode === 'spread' ? 'Ver de a una hoja (B)' : 'Ver como libro (B)';
+  el.btnMode.title = S.mode === 'spread' ? 'Single pages (B)' : 'Book view (B)';
   el.btnMode.disabled = S.n < 2;
   S.z = S.zT = 1;
   centerBook();
@@ -280,9 +280,19 @@ function getBitmap(n, background = false) {
     cache.delete(key); cache.set(key, c);
     return Promise.resolve(c);
   }
-  if (inflight.has(key)) return inflight.get(key);
+  // Si ya hay un trabajo en curso se reutiliza. Excepción: una petición en primer plano NO debe esperar a una
+  // precarga de baja prioridad que aún no empezó (esa cola espera a que termine el volteo, y el volteo
+  // esperaba a esa página: se bloqueaban mutuamente y el cambio de página se quedaba sin responder).
+  const cur = inflight.get(key);
+  if (cur && (background || cur.started || !cur.bg)) return cur.promise;
+  const rec = { bg: background, started: !background, promise: null };
   const dprB = L.dprB, W = L.W, H = L.H;
   const run = async () => {
+    rec.started = true;
+    const hit = cache.get(key);
+    if (hit) return hit;
+    const other = inflight.get(key);
+    if (other && other !== rec) return other.promise; // otro trabajo tomó el relevo
     if (!background) { fgActive++; busy(true); }
     try {
       const page = await S.pdf.getPage(n);
@@ -304,12 +314,12 @@ function getBitmap(n, background = false) {
       return c;
     } finally {
       if (!background) { fgActive--; busy(false); }
-      inflight.delete(key);
+      if (inflight.get(key) === rec) inflight.delete(key);
     }
   };
-  const p = background ? lowQueue(run) : run();
-  inflight.set(key, p);
-  return p;
+  inflight.set(key, rec); // antes de arrancar: run() comprueba que sigue siendo el trabajo vigente
+  rec.promise = background ? lowQueue(run) : run();
+  return rec.promise;
 }
 
 // cola de baja prioridad: espera a que no haya trabajo en primer plano
@@ -490,7 +500,7 @@ function ensureHi(n) {
       job.task = null;
       if (e && e.name === 'RenderingCancelledException') return null;
       // sin memoria o lienzo demasiado grande para este equipo: se baja la calidad y se reintenta
-      console.warn('resolución máxima', e);
+      console.warn('full resolution', e);
       HQ.px = Math.floor(HQ.px * 0.5);
       if (HQ.px < 6e6) HQ.off = true;
       setTimeout(wantHi, 0);
@@ -747,7 +757,7 @@ el.vp.addEventListener('pointermove', (e) => {
   if (drag.kind !== 'press') return;
 
   const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
-  if (!drag.moved && Math.hypot(dx, dy) > 6) drag.moved = true;
+  if (!drag.moved && Math.hypot(dx, dy) > 10) drag.moved = true;
   const mvx = e.clientX - drag.lx, mvy = e.clientY - drag.ly;
   drag.vx = mvx; drag.lx = e.clientX; drag.ly = e.clientY;
 
@@ -793,8 +803,8 @@ function endPointer(e) {
   if (!d) return;
   if (S.z > 1.001) { scheduleTiles(30); return; }
   if (d.started && flip) {
-    const fast = d.vx * (flip.dir === 1 ? -1 : 1) > 7;
-    finishFlip(flip.p > 0.32 || fast);
+    const fast = d.vx * (flip.dir === 1 ? -1 : 1) > 5;
+    finishFlip(flip.p > 0.22 || fast);
     return;
   }
   if (d.pending) { return; }
@@ -804,7 +814,7 @@ el.vp.addEventListener('pointerup', endPointer);
 el.vp.addEventListener('pointercancel', endPointer);
 
 function zoneOf(e) {
-  if (S.z > 1.001 || flip) return 0;
+  if (S.z > 1.001) return 0; // durante un volteo los clics en el borde se encolan en go()
   const r = el.vp.getBoundingClientRect();
   const x = e.clientX - r.left, y = e.clientY - r.top;
   const bx0 = S.px, bx1 = S.px + L.bookW;
@@ -930,29 +940,55 @@ async function finishFlip(commit, ms) {
   const f = flip;
   if (!f || f.done) return;
   f.done = true;
-  const target = commit ? 1 : 0;
-  const dist = Math.abs(target - f.p);
-  await animateP(f.p, target, ms ?? Math.max(160, 760 * dist));
-  const v = commit ? f.to : f.from;
-  const [l, r] = S.views[v];
-  const two = L.ns === 2;
-  // dejar las ranuras exactamente como quedan tras el volteo
-  const [bl, br] = await Promise.all([two && l != null ? getBitmap(l) : null, r != null ? getBitmap(r) : null]);
-  setSlotBitmap(slotL, two ? l : null, bl);
-  setSlotBitmap(slotR, r, br);
-  f.leaf.remove();
-  slotL.cast.style.opacity = slotR.cast.style.opacity = 0;
-  flip = null;
-  S.v = v;
-  paintStack();
-  updateUI();
-  preload();
+  try {
+    const target = commit ? 1 : 0;
+    const dist = Math.abs(target - f.p);
+    await animateP(f.p, target, ms ?? Math.max(160, 760 * dist));
+    const v = commit ? f.to : f.from;
+    const [l, r] = S.views[v];
+    const two = L.ns === 2;
+    // dejar las ranuras exactamente como quedan tras el volteo
+    const [bl, br] = await Promise.all([two && l != null ? getBitmap(l) : null, r != null ? getBitmap(r) : null]);
+    setSlotBitmap(slotL, two ? l : null, bl);
+    setSlotBitmap(slotR, r, br);
+    S.v = v;
+  } catch (e) {
+    console.error(e);
+    paintView(S.v).catch(() => {});
+  } finally {
+    // pase lo que pase, la hoja se quita y el visor queda libre para el siguiente cambio
+    f.leaf.remove();
+    slotL.cast.style.opacity = slotR.cast.style.opacity = 0;
+    flip = null;
+    paintStack();
+    updateUI();
+    preload();
+    if (resizeAfterFlip) { resizeAfterFlip = false; rebuild(firstPageOf(S.v)); }
+  }
 }
 
+// Las órdenes de cambio de página se encolan: antes, una tecla o un clic que llegaba
+// mientras otra hoja estaba girando se perdía y parecía que la página "no respondía".
+let navPending = 0, navBusy = false;
 async function go(dir) {
-  if (flip) return;
-  const f = await startFlip(dir);
-  if (f) finishFlip(true);
+  navPending = clamp(navPending + dir, -8, 8);
+  if (navBusy) return;
+  navBusy = true;
+  try {
+    while (navPending !== 0) {
+      const d = Math.sign(navPending);
+      navPending -= d;
+      if (S.v + d < 0 || S.v + d >= S.views.length) { navPending = 0; break; }
+      const f = await startFlip(d);
+      if (!f) { navPending = 0; break; }                  // p. ej. hay un arrastre en curso
+      await finishFlip(true, navPending !== 0 ? 200 : undefined); // con órdenes en cola, giros más rápidos
+    }
+  } catch (e) {
+    console.error(e);
+    navPending = 0;
+  } finally {
+    navBusy = false;
+  }
 }
 
 async function gotoPage(p) {
@@ -1053,11 +1089,11 @@ async function rebuild(page) {
   preload();
 }
 
-let resizeTimer = 0;
+let resizeTimer = 0, resizeAfterFlip = false;
 window.addEventListener('resize', () => {
   if (!S.pdf) return;
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => { if (!flip) rebuild(firstPageOf(S.v)); }, 180);
+  resizeTimer = setTimeout(() => { if (flip) resizeAfterFlip = true; else rebuild(firstPageOf(S.v)); }, 180);
 });
 
 // ---------- índice de miniaturas ----------
@@ -1114,5 +1150,5 @@ function openIndex(open) {
 // teclado virtual / zoom del navegador no deben mover el visor
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
-window.__viewer = { S, get L() { return L; }, go, gotoPage, zoomTo, setMode }; // útil para depurar
+window.__viewer = { dbg: () => ({ fgActive, flip: flip ? Object.keys(flip) : null, navPending, navBusy, inflight: [...inflight].map(([k, r]) => [k, r.bg, r.started]), cache: [...cache.keys()].map((k) => k.split('|')[0]) }), S, get L() { return L; }, go, gotoPage, zoomTo, setMode }; // útil para depurar
 load();

@@ -11,7 +11,7 @@ try { KEY = localStorage.getItem('portafolio.key') || ''; } catch {}
 
 // ---------- utilidades ----------
 const fmtBytes = (n) => (n >= 1e9 ? (n / 1e9).toFixed(2) + ' GB' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB');
-const fmtDate = (s) => (s ? new Date(s).toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+const fmtDate = (s) => (s ? new Date(s).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const linkOf = (id) => `${location.origin}/v/${id}`;
 
@@ -68,12 +68,12 @@ function saveBlob(blob, name) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
-const slug = (t) => (t || 'portafolio').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'portafolio';
+const slug = (t) => (t || 'portfolio').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'portfolio';
 async function copy(text, btn) {
   try { await navigator.clipboard.writeText(text); } catch {
     const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove();
   }
-  if (btn) { const o = btn.textContent; btn.textContent = 'Copiado'; setTimeout(() => (btn.textContent = o), 1400); }
+  if (btn) { const o = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => (btn.textContent = o), 1400); }
 }
 
 // ---------- entrada ----------
@@ -94,7 +94,7 @@ async function enter(key) {
 $('#enter').onclick = async () => {
   $('#gateErr').textContent = '';
   const ok = await enter($('#key').value.trim()).catch((e) => { $('#gateErr').textContent = e.message; return null; });
-  if (ok === false) $('#gateErr').textContent = 'Clave incorrecta.';
+  if (ok === false) $('#gateErr').textContent = 'Wrong key.';
 };
 $('#key').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#enter').click(); });
 $('#logout').onclick = () => {
@@ -117,7 +117,7 @@ window.addEventListener('drop', (e) => e.preventDefault());
 function pick(f) {
   $('#upErr').hidden = true;
   if (!f) return;
-  if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { showErr('El archivo tiene que ser un PDF.'); return; }
+  if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { showErr('The file has to be a PDF.'); return; }
   file = f;
   $('#fileName').textContent = f.name;
   $('#fileSize').textContent = fmtBytes(f.size);
@@ -143,7 +143,7 @@ function putPart(url, blob, onProgress, signal) {
       if (x.status >= 200 && x.status < 300) resolve(data);
       else { const err = new Error(data.error || `Error ${x.status}`); err.status = x.status; reject(err); }
     };
-    x.onerror = () => reject(new Error('Se cortó la conexión'));
+    x.onerror = () => reject(new Error('Connection lost'));
     signal.addEventListener('abort', () => { x.abort(); reject(new DOMException('cancelado', 'AbortError')); }, { once: true });
     x.send(blob);
   });
@@ -167,11 +167,11 @@ async function uploadFile() {
     $('#bar').style.width = pct + '%';
     $('#pct').textContent = pct + '%';
     const sec = (performance.now() - t0) / 1000;
-    $('#detail').textContent = `${fmtBytes(done)} de ${fmtBytes(total)} · ${fmtBytes(done / Math.max(sec, 0.5))}/s`;
+    $('#detail').textContent = `${fmtBytes(done)} of ${fmtBytes(total)} · ${fmtBytes(done / Math.max(sec, 0.5))}/s`;
   };
   let init = null;
   try {
-    setStage('Subiendo el PDF original…');
+    setStage('Uploading the original PDF…');
     init = await api('/api/upload/init', { method: 'POST', ...jsonBody({ title }) });
     const parts = new Array(nParts);
     let next = 0;
@@ -196,12 +196,12 @@ async function uploadFile() {
       }
     };
     await Promise.all(Array.from({ length: Math.min(PARALLEL, nParts) }, worker));
-    setStage('Terminando…');
+    setStage('Finishing…');
     await api('/api/upload/complete', { method: 'POST', ...jsonBody({ id: init.id, uploadId: init.uploadId, parts, title, allowDownload, hires }) });
     $('#bar').style.width = '100%'; $('#pct').textContent = '100%';
 
-    setStage('Generando portada…');
-    $('#detail').textContent = 'Abriendo el PDF subido para comprobarlo';
+    setStage('Generating cover…');
+    $('#detail').textContent = 'Opening the uploaded PDF to check it';
     try {
       await finalize(init.id);
     } catch (e) {
@@ -216,9 +216,9 @@ async function uploadFile() {
     if (init) api('/api/upload/abort', { method: 'POST', ...jsonBody({ id: init.id, uploadId: init.uploadId }) }).catch(() => {});
     $('#progress').hidden = true;
     $('#form').hidden = false;
-    if (e instanceof AuthError) showErr('La clave ya no es válida. Entra de nuevo.');
-    else if (e.name === 'AbortError') showErr('Subida cancelada.');
-    else showErr('No se pudo subir: ' + e.message);
+    if (e instanceof AuthError) showErr('The key is no longer valid. Sign in again.');
+    else if (e.name === 'AbortError') showErr('Upload cancelled.');
+    else showErr('Upload failed: ' + e.message);
   } finally {
     abortCtl = null;
   }
@@ -248,10 +248,28 @@ async function finalize(id) {
   task.destroy();
 }
 
-// ---------- resultado y QR ----------
+// ---------- result and QR ----------
+const validUrl = (u) => { try { return /^https?:$/.test(new URL(u).protocol); } catch { return false; } };
+function flash(btn, text) {
+  if (!btn) return;
+  const o = btn.dataset.label || (btn.dataset.label = btn.textContent);
+  btn.textContent = text;
+  setTimeout(() => (btn.textContent = o), 1400);
+}
+// Redraws the QR from whatever is in the link field. Empty field: back to the address this page is open at.
+function refreshQr(state, input, box, openLink, btn) {
+  const u = input.value.trim() || linkOf(state.id);
+  if (!validUrl(u)) { flash(btn, 'Invalid link'); return; }
+  state.url = u;
+  input.value = u;
+  box.innerHTML = qrSvg(u);
+  if (openLink) openLink.href = u;
+  flash(btn, 'QR updated');
+}
+
 let current = null;
 function showResult(item) {
-  current = { url: linkOf(item.id), title: item.title };
+  current = { id: item.id, url: linkOf(item.id), title: item.title };
   $('#resTitle').textContent = item.title;
   $('#resUrl').value = current.url;
   $('#openUrl').href = current.url;
@@ -259,25 +277,40 @@ function showResult(item) {
   $('#resultCard').hidden = false;
   $('#resultCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-$('#copyUrl').onclick = (e) => copy(current.url, e.currentTarget);
-$('#resUrl').onclick = (e) => e.currentTarget.select();
+const doRefresh = (e) => refreshQr(current, $('#resUrl'), $('#qrBox'), $('#openUrl'), e && e.currentTarget);
+$('#refreshQr').onclick = doRefresh;
+$('#resUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') doRefresh(); });
+$('#copyUrl').onclick = (e) => copy($('#resUrl').value.trim() || current.url, e.currentTarget);
 $('#dlPng').onclick = async () => saveBlob(await qrPng(current.url), `qr-${slug(current.title)}.png`);
 $('#dlSvg').onclick = () => saveBlob(new Blob([qrSvg(current.url)], { type: 'image/svg+xml' }), `qr-${slug(current.title)}.svg`);
 
 const dlg = $('#qrDlg');
 let dlgItem = null;
 function openQr(item) {
-  dlgItem = { url: linkOf(item.id), title: item.title };
+  dlgItem = { id: item.id, url: linkOf(item.id), title: item.title };
   $('#dlgTitle').textContent = item.title;
   $('#dlgUrl').value = dlgItem.url;
   $('#dlgQr').innerHTML = qrSvg(dlgItem.url);
   dlg.showModal();
 }
+const doRefreshDlg = (e) => refreshQr(dlgItem, $('#dlgUrl'), $('#dlgQr'), null, e && e.currentTarget);
+$('#dlgRefresh').onclick = doRefreshDlg;
+$('#dlgUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') doRefreshDlg(); });
 $('#dlgClose').onclick = () => dlg.close();
-$('#dlgCopy').onclick = (e) => copy(dlgItem.url, e.currentTarget);
+$('#dlgCopy').onclick = (e) => copy($('#dlgUrl').value.trim() || dlgItem.url, e.currentTarget);
 $('#dlgPng').onclick = async () => saveBlob(await qrPng(dlgItem.url), `qr-${slug(dlgItem.title)}.png`);
 $('#dlgSvg').onclick = () => saveBlob(new Blob([qrSvg(dlgItem.url)], { type: 'image/svg+xml' }), `qr-${slug(dlgItem.title)}.svg`);
 dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+// ---------- theme ----------
+const themeBtn = $('#themeBtn');
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  themeBtn.textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+  try { localStorage.setItem('portafolio.theme', t); } catch {}
+}
+themeBtn.onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+applyTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 
 // ---------- lista ----------
 let items = [];
@@ -291,16 +324,16 @@ async function refresh() {
       ${it.hasCover ? `<img class="cov" alt="" loading="lazy" src="/api/cover/${it.id}">` : '<div class="cov"></div>'}
       <div>
         <div class="t">${esc(it.title)}</div>
-        <div class="small">${it.pages ? it.pages + ' páginas · ' : ''}${fmtBytes(it.size)} · ${fmtDate(it.createdAt)}${it.allowDownload ? ' · descarga activa' : ''}${it.hires ? ' · resolución máxima' : ''}</div>
+        <div class="small">${it.pages ? it.pages + ' pages · ' : ''}${fmtBytes(it.size)} · ${fmtDate(it.createdAt)}${it.allowDownload ? ' · download on' : ''}${it.hires ? ' · full resolution' : ''}</div>
       </div>
       <div class="acts">
-        <a href="/v/${it.id}" target="_blank" rel="noopener">Abrir</a>
-        <button data-a="copy">Copiar enlace</button>
+        <a href="/v/${it.id}" target="_blank" rel="noopener">Open</a>
+        <button data-a="copy">Copy link</button>
         <button data-a="qr">QR</button>
-        <button data-a="dl">${it.allowDownload ? 'Quitar descarga' : 'Permitir descarga'}</button>
-        <button data-a="hq">${it.hires ? 'Resolución normal' : 'Resolución máxima'}</button>
-        <button data-a="rename">Renombrar</button>
-        <button data-a="del" class="del">Eliminar</button>
+        <button data-a="dl">${it.allowDownload ? 'Turn off download' : 'Allow download'}</button>
+        <button data-a="hq">${it.hires ? 'Use standard resolution' : 'Use full resolution'}</button>
+        <button data-a="rename">Rename</button>
+        <button data-a="del" class="del">Delete</button>
       </div>
     </div>`).join('');
 }
@@ -316,10 +349,10 @@ $('#list').addEventListener('click', async (e) => {
     else if (a === 'dl') { await api(`/api/doc/${it.id}`, { method: 'PATCH', ...jsonBody({ allowDownload: !it.allowDownload }) }); refresh(); }
     else if (a === 'hq') { await api(`/api/doc/${it.id}`, { method: 'PATCH', ...jsonBody({ hires: !it.hires }) }); refresh(); }
     else if (a === 'rename') {
-      const t = prompt('Nuevo título', it.title);
+      const t = prompt('New title', it.title);
       if (t && t.trim()) { await api(`/api/doc/${it.id}`, { method: 'PATCH', ...jsonBody({ title: t.trim() }) }); refresh(); }
     } else if (a === 'del') {
-      if (confirm(`¿Eliminar «${it.title}»?\n\nEl enlace y el QR dejarán de funcionar y no se puede deshacer.`)) {
+      if (confirm(`Delete “${it.title}”?\n\nThe link and the QR will stop working and this cannot be undone.`)) {
         await api(`/api/doc/${it.id}`, { method: 'DELETE' }); refresh();
       }
     }

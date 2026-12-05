@@ -39,7 +39,7 @@ function readMeta(obj) {
   const m = obj.customMetadata || {};
   return {
     id: obj.key.split('/').pop(),
-    title: m.title || 'Portafolio',
+    title: m.title || 'Portfolio',
     allowDownload: m.allowDownload === '1',
     createdAt: m.createdAt || null,
     size: Number(m.size) || 0,
@@ -52,7 +52,7 @@ function readMeta(obj) {
 async function writeMeta(env, id, meta) {
   await env.BUCKET.put(metaKey(id), new Uint8Array(0), {
     customMetadata: {
-      title: String(meta.title || 'Portafolio').slice(0, 120),
+      title: String(meta.title || 'Portfolio').slice(0, 120),
       allowDownload: meta.allowDownload ? '1' : '0',
       createdAt: meta.createdAt || new Date().toISOString(),
       size: String(meta.size || 0),
@@ -83,7 +83,7 @@ async function servePdf(request, env, id) {
       headers: { 'content-range': `bytes */${head ? head.size : 0}` },
     });
   }
-  if (!obj) return new Response('No encontrado', { status: 404 });
+  if (!obj) return new Response('Not found', { status: 404 });
   if (hasRange && obj.range && !isHead && ((obj.range.offset ?? 0) >= obj.size || obj.range.length === 0)) {
     return new Response(null, { status: 416, headers: { 'content-range': `bytes */${obj.size}` } });
   }
@@ -141,11 +141,11 @@ async function admin(request, env, url) {
     const id = url.searchParams.get('id') || '';
     const uploadId = url.searchParams.get('uploadId') || '';
     const n = parseInt(url.searchParams.get('n') || '', 10);
-    if (!ID_RE.test(id) || !uploadId || !(n >= 1 && n <= MAX_PARTS)) return json({ error: 'Parámetros inválidos' }, 400);
+    if (!ID_RE.test(id) || !uploadId || !(n >= 1 && n <= MAX_PARTS)) return json({ error: 'Invalid parameters' }, 400);
     const buf = await request.arrayBuffer();
     if (n === 1) {
       const head = new TextDecoder().decode(buf.slice(0, 5));
-      if (head !== '%PDF-') return json({ error: 'El archivo no es un PDF' }, 415);
+      if (head !== '%PDF-') return json({ error: 'The file is not a PDF' }, 415);
     }
     const mp = env.BUCKET.resumeMultipartUpload(pdfKey(id), uploadId);
     const part = await mp.uploadPart(n, buf);
@@ -155,7 +155,7 @@ async function admin(request, env, url) {
   if (path === '/api/upload/complete' && method === 'POST') {
     const body = await request.json().catch(() => ({}));
     const { id, uploadId, parts } = body;
-    if (!ID_RE.test(id || '') || !uploadId || !Array.isArray(parts) || !parts.length) return json({ error: 'Parámetros inválidos' }, 400);
+    if (!ID_RE.test(id || '') || !uploadId || !Array.isArray(parts) || !parts.length) return json({ error: 'Invalid parameters' }, 400);
     const mp = env.BUCKET.resumeMultipartUpload(pdfKey(id), uploadId);
     const obj = await mp.complete(parts.map((p) => ({ partNumber: p.partNumber, etag: p.etag })));
     await writeMeta(env, id, {
@@ -186,7 +186,7 @@ async function admin(request, env, url) {
     }
     if (method === 'PATCH') {
       const cur = await getMeta(env, id);
-      if (!cur) return json({ error: 'No existe' }, 404);
+      if (!cur) return json({ error: 'Not found' }, 404);
       const body = await request.json().catch(() => ({}));
       await writeMeta(env, id, {
         ...cur,
@@ -204,15 +204,15 @@ async function admin(request, env, url) {
   if (cover && ID_RE.test(cover[1]) && method === 'PUT') {
     const id = cover[1];
     const cur = await getMeta(env, id);
-    if (!cur) return json({ error: 'No existe' }, 404);
+    if (!cur) return json({ error: 'Not found' }, 404);
     const buf = await request.arrayBuffer();
-    if (buf.byteLength > 3_000_000) return json({ error: 'Portada demasiado grande' }, 413);
+    if (buf.byteLength > 3_000_000) return json({ error: 'Cover image too large' }, 413);
     await env.BUCKET.put(coverKey(id), buf, { httpMetadata: { contentType: 'image/jpeg' } });
     await writeMeta(env, id, { ...cur, hasCover: true });
     return json({ ok: true });
   }
 
-  return json({ error: 'Ruta desconocida' }, 404);
+  return json({ error: 'Unknown route' }, 404);
 }
 
 // ---------- rutas públicas (solo lectura) ----------
@@ -225,12 +225,12 @@ async function publicApi(request, env, url) {
 
   if (kind === 'meta') {
     const meta = await getMeta(env, id);
-    if (!meta) return json({ error: 'No existe' }, 404);
+    if (!meta) return json({ error: 'Not found' }, 404);
     return json(meta, 200, { 'cache-control': 'public, max-age=60', 'x-robots-tag': 'noindex' });
   }
 
   const obj = await env.BUCKET.get(coverKey(id));
-  if (!obj) return new Response('No encontrado', { status: 404 });
+  if (!obj) return new Response('Not found', { status: 404 });
   return new Response(obj.body, {
     headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=3600', etag: obj.httpEtag },
   });
@@ -249,7 +249,7 @@ async function serveViewer(request, env, url, id) {
   const og =
     `<meta property="og:title" content="${title}">` +
     `<meta property="og:type" content="website">` +
-    `<meta property="og:description" content="Portafolio en PDF · ${meta.pages ? meta.pages + ' páginas' : 'ver en línea'}">` +
+    `<meta property="og:description" content="PDF portfolio · ${meta.pages ? meta.pages + ' pages' : 'view online'}">` +
     (meta.hasCover ? `<meta property="og:image" content="${url.origin}/api/cover/${id}">` : '') +
     `<meta name="twitter:card" content="summary_large_image">`;
   return new HTMLRewriter()
@@ -271,12 +271,12 @@ export default {
       if (p.startsWith('/api/')) {
         const pub = await publicApi(request, env, url);
         if (pub) return pub;
-        if (!(await isAdmin(request, env))) return json({ error: 'Clave incorrecta' }, 401);
+        if (!(await isAdmin(request, env))) return json({ error: 'Wrong key' }, 401);
         return await admin(request, env, url);
       }
     } catch (err) {
       console.error(err);
-      return json({ error: 'Error interno', detail: String(err && err.message ? err.message : err) }, 500);
+      return json({ error: 'Internal error', detail: String(err && err.message ? err.message : err) }, 500);
     }
 
     return env.ASSETS.fetch(request);

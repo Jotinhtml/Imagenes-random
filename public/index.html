@@ -1,43 +1,62 @@
 <!doctype html>
-<html lang="es">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark light">
 <link rel="icon" href="data:,">
-<title>Portafolio · administración</title>
+<title>Portfolio · admin</title>
+<script>
+  // aplica el tema guardado antes de pintar (oscuro por defecto)
+  try { document.documentElement.dataset.theme = localStorage.getItem('portafolio.theme') === 'light' ? 'light' : 'dark'; } catch (e) {}
+</script>
 <style>
-  :root { --bg:#f3f1ec; --card:#fbfaf7; --ink:#1b1b1a; --dim:#77746c; --line:#dedbd2; --accent:#1b1b1a; --danger:#a3281d; }
+  :root {
+    --bg:#f3f1ec; --card:#fbfaf7; --ink:#1b1b1a; --dim:#77746c; --line:#dedbd2; --danger:#a3281d;
+    --field:#ffffff; --btn-bg:#1b1b1a; --btn-fg:#ffffff; --track:#e6e3da; --thumb:#e9e6de; --dash:#bdb9ad; --shadow:rgba(0,0,0,.35);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg:#121211; --card:#1c1c1a; --ink:#ecebe6; --dim:#9b988f; --line:#33322e; --danger:#ff7b6e;
+    --field:#141413; --btn-bg:#ecebe6; --btn-fg:#161615; --track:#2b2a27; --thumb:#2a2926; --dash:#4a4843; --shadow:rgba(0,0,0,.7);
+    color-scheme: dark;
+  }
   * { box-sizing: border-box; }
   html, body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
   main { max-width: 880px; margin: 0 auto; padding: 48px 20px 90px; }
   header { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom: 30px; }
+  .hright { display:flex; gap:16px; align-items:baseline; }
   h1 { margin:0; font-size: 12px; font-weight: 600; letter-spacing:.18em; text-transform:uppercase; }
-  header a, .link { color: var(--dim); font-size: 13px; background:none; border:0; cursor:pointer; padding:0; text-decoration: underline; text-underline-offset: 3px; }
+  header a, .link { color: var(--dim); font-size: 13px; background:none; border:0; cursor:pointer; padding:0; text-decoration: underline; text-underline-offset: 3px; font-family: inherit; }
+  .link:hover { color: var(--ink); }
   .card { background:var(--card); border:1px solid var(--line); border-radius: 14px; padding: 22px; }
   .stack > * + * { margin-top: 18px; }
   label.f { display:block; font-size:12px; color:var(--dim); margin-bottom:6px; }
-  input[type=text], input[type=password] { width:100%; padding: 11px 12px; border:1px solid var(--line); border-radius: 9px; background:#fff; font: inherit; color:inherit; }
+  input[type=text], input[type=password] { width:100%; padding: 11px 12px; border:1px solid var(--line); border-radius: 9px; background:var(--field); font: inherit; color:inherit; }
+  input::placeholder { color: var(--dim); opacity: .8; }
   input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
-  .btn { display:inline-block; font: inherit; font-weight: 500; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color:#fff; cursor:pointer; }
+  input[type=checkbox] { accent-color: var(--btn-bg); }
+  .btn { display:inline-block; font: inherit; font-weight: 500; padding: 10px 18px; border-radius: 999px; border: 1px solid var(--btn-bg); background: var(--btn-bg); color:var(--btn-fg); cursor:pointer; }
   .btn.ghost { background: transparent; color: var(--ink); border-color: var(--line); }
   .btn.ghost:hover { border-color: var(--ink); }
   .btn:disabled { opacity:.45; cursor: default; }
   .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
   .grow { flex:1; min-width: 0; }
 
-  #drop { border: 1.5px dashed #bdb9ad; border-radius: 12px; padding: 44px 20px; text-align:center; cursor:pointer; transition: background .15s, border-color .15s; }
-  #drop:hover, #drop.over { background:#fff; border-color: var(--ink); }
+  #drop { border: 1.5px dashed var(--dash); border-radius: 12px; padding: 44px 20px; text-align:center; cursor:pointer; transition: background .15s, border-color .15s; }
+  #drop:hover, #drop.over { background:var(--field); border-color: var(--ink); }
   #drop strong { display:block; font-size:16px; margin-bottom:4px; }
   #drop span { color: var(--dim); font-size: 13px; }
   #fileName { font-weight: 600; word-break: break-all; }
-  .meter { height:6px; border-radius:99px; background:#e6e3da; overflow:hidden; }
+  .meter { height:6px; border-radius:99px; background:var(--track); overflow:hidden; }
   .meter i { display:block; height:100%; width:0; background:var(--ink); transition: width .2s; }
   .small { font-size:13px; color:var(--dim); }
   .check { display:flex; gap:8px; align-items:center; font-size:14px; }
   .err { color: var(--danger); font-size: 14px; }
 
   .result { display:grid; grid-template-columns: 220px 1fr; gap: 26px; align-items:center; }
+  /* el QR siempre va en negro sobre blanco, también en modo oscuro, para que se pueda escanear */
   .qrbox { background:#fff; border:1px solid var(--line); border-radius: 12px; padding: 12px; line-height:0; }
   .qrbox svg { width:100%; height:auto; display:block; }
   .urlbox { display:flex; gap:8px; }
@@ -47,60 +66,63 @@
   h2 { font-size: 12px; font-weight:600; letter-spacing:.16em; text-transform:uppercase; color:var(--dim); margin: 44px 0 14px; }
   .item { display:grid; grid-template-columns: 74px 1fr auto; gap: 16px; align-items:center; padding: 14px 0; border-top: 1px solid var(--line); }
   .item:first-child { border-top:0; }
-  .cov { width:74px; aspect-ratio: 4/3; background:#e9e6de; border-radius:5px; object-fit:cover; display:block; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+  .cov { width:74px; aspect-ratio: 4/3; background:var(--thumb); border-radius:5px; object-fit:cover; display:block; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
   .item .t { font-weight:600; word-break: break-word; }
   .acts { display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end; }
-  .acts button, .acts a { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; text-decoration:none; }
+  .acts button, .acts a { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 8px; border:1px solid var(--line); background:var(--field); color:var(--ink); cursor:pointer; text-decoration:none; }
   .acts button:hover, .acts a:hover { border-color: var(--ink); }
   .acts .del:hover { border-color: var(--danger); color: var(--danger); }
   @media (max-width: 640px) { .item { grid-template-columns: 60px 1fr; } .cov { width: 60px; } .acts { grid-column: 1 / -1; justify-content:flex-start; } }
 
-  dialog { border: 0; border-radius: 16px; padding: 24px; width: min(440px, 92vw); background: var(--card); box-shadow: 0 30px 90px rgba(0,0,0,.35); }
-  dialog::backdrop { background: rgba(20,20,19,.5); }
+  dialog { border: 0; border-radius: 16px; padding: 24px; width: min(440px, 92vw); background: var(--card); color: var(--ink); box-shadow: 0 30px 90px var(--shadow); }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
   [hidden] { display:none !important; }
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>Portafolio · administración</h1>
-    <button class="link" id="logout" hidden>Cambiar clave</button>
+    <h1>Portfolio · admin</h1>
+    <div class="hright">
+      <button class="link" id="themeBtn" type="button">Light mode</button>
+      <button class="link" id="logout" hidden>Change key</button>
+    </div>
   </header>
 
   <section id="gate" class="card stack" hidden>
     <div>
-      <label class="f" for="key">Clave de administrador</label>
-      <input id="key" type="password" autocomplete="current-password" placeholder="La que definiste como ADMIN_KEY">
+      <label class="f" for="key">Admin key</label>
+      <input id="key" type="password" autocomplete="current-password" placeholder="The one you set as ADMIN_KEY">
     </div>
-    <div class="row"><button class="btn" id="enter">Entrar</button><span class="err" id="gateErr"></span></div>
+    <div class="row"><button class="btn" id="enter">Sign in</button><span class="err" id="gateErr"></span></div>
   </section>
 
   <section id="app" hidden>
     <div class="card stack" id="uploadCard">
-      <div id="drop" tabindex="0" role="button" aria-label="Elegir un PDF">
-        <strong>Suelta el PDF aquí</strong>
-        <span>o haz clic para elegirlo · se sube tal cual, sin recomprimir</span>
+      <div id="drop" tabindex="0" role="button" aria-label="Choose a PDF">
+        <strong>Drop the PDF here</strong>
+        <span>or click to choose one · uploaded as is, never recompressed</span>
         <input type="file" id="file" accept="application/pdf,.pdf" hidden>
       </div>
 
       <div id="form" class="stack" hidden>
-        <div><span class="small">Archivo</span><div id="fileName"></div><div class="small" id="fileSize"></div></div>
+        <div><span class="small">File</span><div id="fileName"></div><div class="small" id="fileSize"></div></div>
         <div>
-          <label class="f" for="title">Título del portafolio</label>
+          <label class="f" for="title">Portfolio title</label>
           <input id="title" type="text" maxlength="120">
         </div>
-        <label class="check"><input type="checkbox" id="allowDl"> Mostrar botón para descargar el PDF</label>
+        <label class="check"><input type="checkbox" id="allowDl"> Show a button to download the PDF</label>
         <div>
-          <label class="check"><input type="checkbox" id="hires" checked> Resolución máxima siempre</label>
-          <div class="small" style="margin:4px 0 0 24px">Cada página se prepara de antemano a unos 300 ppp, así el zoom se ve nítido al instante y no hay que esperar a que se redibuje. Usa más memoria en la computadora de quien lo abre; en equipos justos el visor baja la calidad solo.</div>
+          <label class="check"><input type="checkbox" id="hires" checked> Full resolution at all times</label>
+          <div class="small" style="margin:4px 0 0 24px">Each page is prepared in advance at about 300 ppi, so zooming looks sharp instantly with no wait for a redraw. It uses more memory on the viewer's computer; on weaker machines the viewer lowers the quality by itself.</div>
         </div>
-        <div class="row"><button class="btn" id="start">Subir y crear enlace</button><button class="btn ghost" id="cancelPick">Cambiar archivo</button></div>
+        <div class="row"><button class="btn" id="start">Upload and create link</button><button class="btn ghost" id="cancelPick">Change file</button></div>
       </div>
 
       <div id="progress" class="stack" hidden>
-        <div class="row"><strong id="stage" class="grow">Subiendo…</strong><span class="small" id="pct">0%</span></div>
+        <div class="row"><strong id="stage" class="grow">Uploading…</strong><span class="small" id="pct">0%</span></div>
         <div class="meter"><i id="bar"></i></div>
-        <div class="row"><span class="small grow" id="detail"></span><button class="btn ghost" id="abort">Cancelar</button></div>
+        <div class="row"><span class="small grow" id="detail"></span><button class="btn ghost" id="abort">Cancel</button></div>
       </div>
       <div class="err" id="upErr" hidden></div>
     </div>
@@ -109,20 +131,24 @@
       <div class="result">
         <div class="qrbox" id="qrBox"></div>
         <div class="stack">
-          <div><strong id="resTitle"></strong><div class="small">Enlace de solo lectura. Quien lo abra puede ver el portafolio, no modificarlo.</div></div>
-          <div class="urlbox"><input id="resUrl" type="text" readonly><button class="btn" id="copyUrl">Copiar</button></div>
+          <div><strong id="resTitle"></strong><div class="small">Read-only link. Anyone who opens it can view the portfolio but not change it.</div></div>
+          <div>
+            <div class="urlbox"><input id="resUrl" type="text" spellcheck="false" aria-label="Share link"><button class="btn" id="copyUrl">Copy</button></div>
+            <div class="small" style="margin-top:6px">If the link changes (a new domain, for example), edit it here and press Refresh QR. Leave it empty to use the address of this page.</div>
+          </div>
           <div class="row">
-            <a class="btn ghost" id="openUrl" target="_blank" rel="noopener" style="text-decoration:none">Abrir</a>
-            <button class="btn ghost" id="dlPng">QR en PNG</button>
-            <button class="btn ghost" id="dlSvg">QR en SVG</button>
+            <button class="btn ghost" id="refreshQr">Refresh QR</button>
+            <a class="btn ghost" id="openUrl" target="_blank" rel="noopener" style="text-decoration:none">Open</a>
+            <button class="btn ghost" id="dlPng">QR as PNG</button>
+            <button class="btn ghost" id="dlSvg">QR as SVG</button>
           </div>
         </div>
       </div>
     </div>
 
-    <h2>Portafolios publicados</h2>
+    <h2>Published portfolios</h2>
     <div id="list" class="card" style="padding-top:8px;padding-bottom:8px"></div>
-    <p class="small" id="emptyMsg" hidden>Todavía no hay ninguno. Sube el primero arriba.</p>
+    <p class="small" id="emptyMsg" hidden>Nothing here yet. Upload the first one above.</p>
   </section>
 </main>
 
@@ -130,8 +156,9 @@
   <div class="stack">
     <strong id="dlgTitle"></strong>
     <div class="qrbox" id="dlgQr" style="max-width:260px;margin:0 auto"></div>
-    <div class="urlbox"><input id="dlgUrl" type="text" readonly><button class="btn" id="dlgCopy">Copiar</button></div>
-    <div class="row"><button class="btn ghost" id="dlgPng">PNG</button><button class="btn ghost" id="dlgSvg">SVG</button><span class="grow"></span><button class="btn" id="dlgClose">Cerrar</button></div>
+    <div class="urlbox"><input id="dlgUrl" type="text" spellcheck="false" aria-label="Share link"><button class="btn" id="dlgCopy">Copy</button></div>
+    <div class="small">Edit the link if it changes and press Refresh QR. Leave it empty to use the address of this page.</div>
+    <div class="row"><button class="btn ghost" id="dlgRefresh">Refresh QR</button><button class="btn ghost" id="dlgPng">PNG</button><button class="btn ghost" id="dlgSvg">SVG</button><span class="grow"></span><button class="btn" id="dlgClose">Close</button></div>
   </div>
 </dialog>
 
